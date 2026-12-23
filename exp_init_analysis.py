@@ -1,19 +1,3 @@
-"""Step 5: random weight initialization experiment.
-
-Compares initialization schemes under a fixed training setup:
-  default       PyTorch default Linear init (fan-in scaled uniform) -- no-op
-  xavier        xavier_normal_  (variance ~ 2/(fan_in+fan_out))
-  he            kaiming_normal_ with ReLU (variance ~ 2/fan_in)
-  normal_small  Normal(0, 0.01^2), fixed std, NOT fan-in scaled (control)
-  normal_large  Normal(0, 1.0^2), fixed std, NOT fan-in scaled (control)
-
-Bias terms are left at the PyTorch default for every scheme; only weights change.
-Training setup is fixed: MNIST, MLP 784-256-128, SGD, lr=0.05, batch=64, 5 epochs.
-
-Output:
-  <out-dir>/init_runs.csv     per-scheme/seed/epoch rows
-  <out-dir>/init_summary.csv  mean/std per scheme/epoch
-"""
 import argparse
 import csv
 import math
@@ -25,7 +9,6 @@ import torch.nn as nn
 import torch.nn.init as init
 from train import (build_mlp, evaluate, get_loaders, mnist_datasets,
                    set_seed, train_one_epoch)
-
 
 def parse_args():
     p = argparse.ArgumentParser(description="Step 5: initialization schemes")
@@ -43,7 +26,6 @@ def parse_args():
     p.add_argument("--workers", type=int, default=0)
     return p.parse_args()
 
-
 def apply_init(model, scheme):
     for m in model.modules():
         if not isinstance(m, nn.Linear):
@@ -60,7 +42,6 @@ def apply_init(model, scheme):
             init.normal_(m.weight, 0.0, 1.0)
         else:
             raise ValueError(f"unknown scheme: {scheme}")
-
 
 def main():
     args = parse_args()
@@ -108,7 +89,6 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
 
-    # summary
     summary_path = os.path.join(args.out_dir, "init_summary.csv")
     by_key = {}
     for r in rows:
@@ -134,7 +114,6 @@ def main():
                                      std_test_acc_percent=100 * math.sqrt(var),
                                      mean_test_loss=lmean, std_test_loss=math.sqrt(lvar)))
     print(f"\nSaved: {raw_path}\nSaved: {summary_path}")
-
 
 if __name__ == "__main__":
     main()

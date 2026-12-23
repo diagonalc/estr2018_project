@@ -1,5 +1,3 @@
-"""Build a 2-slide PowerPoint for Experiment 1 from the recorded results."""
-
 import json
 import os
 
@@ -24,7 +22,6 @@ GRAY = RGBColor(0x6B, 0x72, 0x80)
 LIGHT = RGBColor(0xF3, 0xF4, 0xF6)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 ORANGE = RGBColor(0xEA, 0x58, 0x0C)
-
 
 def make_loglog_figure():
     init_df = pd.read_csv(os.path.join(RESULTS, "exp1_init.csv"))
@@ -63,10 +60,9 @@ def make_loglog_figure():
     plt.close(fig)
     return path
 
-
 def make_hist_figure():
     data = np.load(os.path.join(RESULTS, "exp1_init_tracked.npz"))
-    vals = data["tracked"]              # (200 batches, 1000 coordinates)
+    vals = data["tracked"]
     var_per_coord = vals.var(axis=0, ddof=1)
     k = int(np.argmax(var_per_coord))
     sample = vals[:, k]
@@ -93,7 +89,6 @@ def make_hist_figure():
     plt.close(fig)
     return path
 
-
 def add_text(slide, x, y, w, h, text, size=18, bold=False, color=DARK,
              align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
@@ -109,7 +104,6 @@ def add_text(slide, x, y, w, h, text, size=18, bold=False, color=DARK,
     run.font.color.rgb = color
     run.font.name = "Calibri"
     return box
-
 
 def add_bullets(slide, x, y, w, h, items, size=14, color=DARK,
                 space=8, bullet_color=BLUE):
@@ -146,7 +140,6 @@ def add_bullets(slide, x, y, w, h, items, size=14, color=DARK,
             r1.font.name = "Calibri"
     return box
 
-
 def add_chrome(slide, prs, kicker, title, footer, page):
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0,
                                  prs.slide_width, Inches(0.12))
@@ -159,7 +152,6 @@ def add_chrome(slide, prs, kicker, title, footer, page):
     add_text(slide, 0.55, 7.06, 10.8, 0.3, footer, size=9.5, color=GRAY)
     add_text(slide, 11.9, 7.06, 0.95, 0.3, page, size=9.5, color=GRAY,
              align=PP_ALIGN.RIGHT)
-
 
 def style_cell(cell, text, size=12, bold=False, color=DARK,
                fill=None, align=PP_ALIGN.LEFT):
@@ -185,7 +177,6 @@ def style_cell(cell, text, size=12, bold=False, color=DARK,
     cell.margin_top = Inches(0.03)
     cell.margin_bottom = Inches(0.03)
 
-
 def build():
     img = make_loglog_figure()
     img_hist = make_hist_figure()
@@ -197,7 +188,6 @@ def build():
     footer1 = ("MNIST  ·  MLP 784-256-128  ·  fixed subset |S| = 5,000  "
                "·  200 random batches per B  ·  seed 0")
 
-    # ---------------- Slide 1 ----------------
     s1 = prs.slides.add_slide(blank)
     add_chrome(s1, prs, "EXPERIMENT 1  ·  GRADIENT NOISE",
                "Mini-batch gradient noise scales as 1/B", footer1, "1 / 2")
@@ -222,7 +212,6 @@ def build():
         "times larger halves the standard deviation of the gradient estimate."
     )
 
-    # ---------------- Slide 2 ----------------
     s2 = prs.slides.add_slide(blank)
     add_chrome(s2, prs, "EXPERIMENT 1  ·  WHAT IT MEANS",
                "Noise is unbiased, predictable — and state-dependent",
@@ -292,7 +281,6 @@ def build():
     prs.save(out)
     print(f"saved: {out}")
     print(f"saved: {img}")
-
 
 if __name__ == "__main__":
     build()

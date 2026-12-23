@@ -1,4 +1,3 @@
-"""Plots for Step 4: learning-rate x batch-size grid (3 seeds, 10 epochs)."""
 from pathlib import Path
 
 import matplotlib
@@ -25,7 +24,6 @@ acc = last.pivot_table(index="batch_size", columns="learning_rate",
 div = last.pivot_table(index="batch_size", columns="learning_rate",
                        values="diverged", aggfunc="sum", fill_value=0)
 
-# 1) Heatmap: final test accuracy (mean over seeds), diverged cells hatched
 fig, ax = plt.subplots(figsize=(8.2, 5.0), dpi=200)
 im = ax.imshow(acc.values, aspect="auto", cmap="viridis", origin="lower",
                vmin=0, vmax=100)
@@ -54,7 +52,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step4_heatmap_final_accuracy.png")
 plt.close(fig)
 
-# 2) Final accuracy vs learning rate (one line per batch size)
 fig, ax = plt.subplots(figsize=(7.6, 4.6), dpi=200)
 cols = plt.get_cmap("viridis")(np.linspace(0.1, 0.85, len(batches)))
 for b, c in zip(batches, cols):
@@ -73,7 +70,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step4_accuracy_vs_lr.png")
 plt.close(fig)
 
-# 3) Final accuracy vs batch size (one line per learning rate)
 fig, ax = plt.subplots(figsize=(7.6, 4.6), dpi=200)
 cols = plt.get_cmap("tab10")(np.linspace(0, 1, len(lrs)))
 for lr, c in zip(lrs, cols):
@@ -92,7 +88,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step4_accuracy_vs_batch.png")
 plt.close(fig)
 
-# 4) Accuracy curves over epochs for selected fixed batch sizes (one line per lr)
 for b in [8, 64, 1024]:
     sub = runs[runs["batch_size"] == b]
     fig, ax = plt.subplots(figsize=(7.6, 4.4), dpi=200)

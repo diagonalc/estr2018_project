@@ -1,4 +1,3 @@
-"""Plots for the Step 5 initialization scale sweep on the 6-layer MLP."""
 from pathlib import Path
 
 import matplotlib
@@ -15,7 +14,6 @@ runs = pd.read_csv(RESULTS / "init_scale_runs.csv")
 summary = pd.read_csv(RESULTS / "init_scale_summary.csv")
 scales = sorted(runs["scale"].unique())
 
-# last available epoch for each (scale, seed): diverged runs stop at epoch 1
 last = (runs.sort_values(["scale", "seed", "epoch"])
         .groupby(["scale", "seed"], as_index=False).tail(1))
 diverged_scale = runs.groupby("scale")["diverged"].any().to_dict()
@@ -23,7 +21,6 @@ final = last.groupby("scale")["test_acc"].agg(["mean", "std"]).reset_index()
 final["mean%"] = final["mean"] * 100
 final["std%"] = final["std"] * 100
 
-# 1) Final accuracy vs scale (log x)
 fig, ax = plt.subplots(figsize=(7.6, 4.5), dpi=200)
 normal = final[~final["scale"].map(diverged_scale)]
 bad = final[final["scale"].map(diverged_scale)]
@@ -48,7 +45,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step5_scale_final_accuracy.png")
 plt.close(fig)
 
-# 2) Accuracy curves over epochs
 fig, ax = plt.subplots(figsize=(7.6, 4.5), dpi=200)
 cmap = plt.get_cmap("viridis")
 for i, s in enumerate(scales):

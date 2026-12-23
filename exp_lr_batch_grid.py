@@ -1,9 +1,3 @@
-"""Grid experiment: learning rate x batch size, 10 epochs, repeated seeds.
-
-Uses helper functions from train.py.
-Run: python exp_lr_batch_grid.py
-Output: ./results/lr_batch_runs.csv and ./results/lr_batch_summary.csv
-"""
 import argparse
 import csv
 import itertools
@@ -16,7 +10,6 @@ from types import SimpleNamespace
 import torch
 import torch.nn as nn
 from train import set_seed, build_mlp, get_loaders, evaluate
-
 
 def args_parser():
     p = argparse.ArgumentParser(description=__doc__)
@@ -33,11 +26,9 @@ def args_parser():
     p.add_argument('--workers', type=int, default=0)
     return p.parse_args()
 
-
 def sync(device):
     if device.type == 'cuda':
         torch.cuda.synchronize(device)
-
 
 def main():
     a = args_parser()
@@ -133,7 +124,6 @@ def main():
                                      mean_eval_time_sec=avg('eval_time_sec'),
                                      mean_epoch_time_sec=avg('epoch_time_sec')))
     print(f'Saved: {raw_path}\nSaved: {summary_path}')
-
 
 if __name__ == '__main__':
     main()

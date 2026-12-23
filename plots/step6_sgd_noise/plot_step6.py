@@ -1,4 +1,3 @@
-"""Plots for Step 6: toy SGD noise experiment."""
 from pathlib import Path
 
 import matplotlib
@@ -16,12 +15,9 @@ traj = np.load(RESULTS / "step6_toy_trajectories.npz")
 
 A, B_COEF = 0.2, 0.06
 
-
 def loss(theta):
     return A * (theta ** 2 - 1) ** 2 - B_COEF * theta
 
-
-# 1) Loss landscape
 roots = traj["stationary_points"]
 theta = np.linspace(-1.5, 1.6, 500)
 fig, ax = plt.subplots(figsize=(7.2, 4.2), dpi=200)
@@ -44,7 +40,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step6_loss_landscape.png")
 plt.close(fig)
 
-# 2) Escape probability vs batch size
 labels = [str(x) for x in summary["batch_size"]]
 x = np.arange(len(labels))
 p = summary["escape_prob"].to_numpy()
@@ -70,7 +65,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step6_escape_probability.png")
 plt.close(fig)
 
-# 3) Example trajectories: B=4 vs full-batch
 steps = traj["traj_4"].shape[1]
 t = np.arange(steps)
 fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.0), dpi=200, sharey=True)

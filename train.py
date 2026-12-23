@@ -1,8 +1,3 @@
-"""Reusable MNIST MLP + SGD training utilities, plus a standalone baseline CLI.
-
-Run: python train.py --seed 0 --batch-size 64 --lr 0.1 --epochs 5
-Other experiments can import run_training, get_loaders, build_mlp, etc.
-"""
 import argparse
 import csv
 import os
@@ -16,7 +11,6 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 
-
 def set_seed(seed):
     random.seed(seed)
     np.random.seed(seed)
@@ -26,14 +20,12 @@ def set_seed(seed):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-
 def resolve_device(requested='auto'):
     if requested == 'auto':
         requested = 'cuda' if torch.cuda.is_available() else 'cpu'
     if requested == 'cuda' and not torch.cuda.is_available():
         raise RuntimeError('CUDA requested but unavailable')
     return torch.device(requested)
-
 
 def build_mlp(hidden=(256, 128), in_dim=784, num_classes=10):
     layers = []
@@ -44,14 +36,12 @@ def build_mlp(hidden=(256, 128), in_dim=784, num_classes=10):
     layers.append(nn.Linear(prev, num_classes))
     return nn.Sequential(*layers)
 
-
 def mnist_datasets(data_dir='data'):
     tfm = transforms.Compose([
         transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))
     ])
     return (datasets.MNIST(data_dir, train=True, download=True, transform=tfm),
             datasets.MNIST(data_dir, train=False, download=True, transform=tfm))
-
 
 def get_loaders(args, device, datasets_pair=None):
     train_ds, test_ds = datasets_pair if datasets_pair is not None else mnist_datasets(args.data_dir)
@@ -62,7 +52,6 @@ def get_loaders(args, device, datasets_pair=None):
     test_loader = DataLoader(test_ds, batch_size=1000, shuffle=False,
                              num_workers=args.workers, pin_memory=device.type == 'cuda')
     return train_loader, test_loader
-
 
 @torch.no_grad()
 def evaluate(model, loader, criterion, device):
@@ -76,7 +65,6 @@ def evaluate(model, loader, criterion, device):
         correct += (out.argmax(dim=1) == y).sum().item()
         total += y.size(0)
     return loss_sum / total, correct / total
-
 
 def train_one_epoch(model, loader, optimizer, criterion, device):
     model.train()
@@ -95,15 +83,9 @@ def train_one_epoch(model, loader, optimizer, criterion, device):
         total += y.size(0)
     return loss_sum / total, correct / total, time.time() - t0
 
-
 def run_training(*, seed=0, batch_size=64, lr=0.1, momentum=0.0, epochs=5,
                  hidden=(256, 128), device='auto', data_dir='data', workers=0,
                  datasets_pair=None, on_epoch=None):
-    """Train a fresh model and return per-epoch dictionaries; accuracies are fractions.
-
-    on_epoch(row) is called after each epoch, useful for incremental CSV saving.
-    Datasets can be preloaded and shared across independent runs.
-    """
     if epochs < 1 or batch_size < 1 or lr <= 0 or not (0 <= momentum < 1):
         raise ValueError('Require epochs>=1, batch_size>=1, lr>0, 0<=momentum<1')
     set_seed(seed)
@@ -126,7 +108,6 @@ def run_training(*, seed=0, batch_size=64, lr=0.1, momentum=0.0, epochs=5,
             on_epoch(row)
     return rows
 
-
 def parse_args():
     p = argparse.ArgumentParser(description='MLP + SGD on MNIST')
     p.add_argument('--seed', type=int, default=0)
@@ -140,7 +121,6 @@ def parse_args():
     p.add_argument('--out-dir', default='results')
     p.add_argument('--workers', type=int, default=0)
     return p.parse_args()
-
 
 def main():
     args = parse_args()
@@ -161,7 +141,6 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     print(f"final test acc: {rows[-1]['test_acc']:.4f}\nsaved: {path}")
-
 
 if __name__ == '__main__':
     main()
