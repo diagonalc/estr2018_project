@@ -1,4 +1,3 @@
-"""Plots for Step 3: batch-size accuracy sweep (lr=0.05, 5 seeds, 5 epochs)."""
 from pathlib import Path
 
 import matplotlib
@@ -17,7 +16,6 @@ batches = sorted(runs["batch_size"].unique())
 colors = plt.get_cmap("viridis")(np.linspace(0.1, 0.85, len(batches)))
 color_map = dict(zip(batches, colors))
 
-# 1) Final accuracy bar chart (mean +/- std over 5 seeds, with seed points)
 final = summary[summary["epoch"] == summary["epoch"].max()].sort_values("batch_size")
 raw_final = runs[runs["epoch"] == runs["epoch"].max()]
 x = np.arange(len(final))
@@ -47,7 +45,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step3_final_accuracy_bar.png")
 plt.close(fig)
 
-# 2) Test accuracy curves vs epoch (mean +/- std band)
 fig, ax = plt.subplots(figsize=(7.2, 4.4), dpi=200)
 for b in batches:
     sub = runs[runs["batch_size"] == b]
@@ -65,7 +62,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step3_accuracy_curves.png")
 plt.close(fig)
 
-# 3) Test loss curves vs epoch (mean +/- std band)
 fig, ax = plt.subplots(figsize=(7.2, 4.4), dpi=200)
 for b in batches:
     sub = runs[runs["batch_size"] == b]

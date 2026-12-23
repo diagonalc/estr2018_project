@@ -1,8 +1,3 @@
-"""Repeated batch-size experiment using shared training utilities in train.py.
-
-Example: python exp_batch_size_accuracy.py --epochs 5 --runs 5
-Output: ./results/batch_accuracy_runs.csv and ./results/batch_accuracy_summary.csv
-"""
 import argparse
 import csv
 import os
@@ -10,7 +5,6 @@ import statistics
 from collections import defaultdict
 
 from train import mnist_datasets, run_training
-
 
 def parse_args():
     p = argparse.ArgumentParser(description='Batch size vs MNIST test accuracy')
@@ -28,7 +22,6 @@ def parse_args():
     p.add_argument('--workers', type=int, default=0)
     return p.parse_args()
 
-
 def main():
     args = parse_args()
     if args.runs < 1 or args.epochs < 1 or any(b < 1 for b in args.batch_sizes):
@@ -38,7 +31,7 @@ def main():
     os.makedirs(args.out_dir, exist_ok=True)
     raw_path = os.path.join(args.out_dir, 'batch_accuracy_runs.csv')
     summary_path = os.path.join(args.out_dir, 'batch_accuracy_summary.csv')
-    data = mnist_datasets(args.data_dir)  # download once; reuse in every run
+    data = mnist_datasets(args.data_dir)
     values = defaultdict(list)
     with open(raw_path, 'w', newline='') as f:
         fields = ['batch_size', 'seed', 'epoch', 'train_loss', 'train_acc',
@@ -51,7 +44,7 @@ def main():
                 print(f'\nBatch size {batch_size}, run {run+1}/{args.runs}, seed {seed}', flush=True)
                 def record(row):
                     writer.writerow({k: row[k] for k in fields})
-                    f.flush()  # preserve completed epochs if interrupted
+                    f.flush()
                     values[(batch_size, row['epoch'])].append(row['test_acc'])
                     print(f"  epoch {row['epoch']:2d}: test accuracy {100*row['test_acc']:.2f}%",
                           flush=True)
@@ -77,7 +70,6 @@ def main():
                 if epoch == args.epochs:
                     print(f'B={batch_size}: final {100*mean:.3f}% +/- {100*sd:.3f}%')
     print(f'\nSaved: {raw_path}\nSaved: {summary_path}')
-
 
 if __name__ == '__main__':
     main()

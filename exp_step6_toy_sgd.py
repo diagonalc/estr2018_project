@@ -1,20 +1,3 @@
-"""Step 6: toy SGD-noise experiment on a loss with two minima.
-
-Loss:        L(theta) = a (theta^2 - 1)^2 - b theta,   a=0.2, b=0.06
-Derivative:  L'(theta) = 4 a theta (theta^2 - 1) - b
-It has a local minimum near theta ~ -0.96 (higher loss) and a global minimum
-near theta ~ +1.04 (lower loss), separated by a barrier near theta ~ -0.075.
-
-We simulate mini-batch SGD using a toy dataset of per-sample losses
-    L_i(theta) = a (theta^2 - 1)^2 - c_i theta,
-where half of the samples have c_i = b + sqrt(C) and half have b - sqrt(C).
-Then E[c_i] = b (so the full gradient is the toy loss above) and
-Var(mean c_i in a batch of size B) = C / B, matching Experiment 1:
-gradient noise variance = C / B.
-
-For each batch size B we run many seeds from the local minimum and measure
-how often the trajectory escapes to the global minimum (final theta > 0.2).
-"""
 import argparse
 import csv
 import math
@@ -27,20 +10,16 @@ B_COEF = 0.06
 C_NOISE = 10.0
 THETA_ESCAPE = 0.2
 
-
 def loss(theta):
     return A * (theta ** 2 - 1) ** 2 - B_COEF * theta
-
 
 def grad(theta):
     return 4 * A * theta * (theta ** 2 - 1) - B_COEF
 
-
 def stationary_points():
     roots = np.roots([4 * A, 0.0, -4 * A, -B_COEF])
     real = np.sort(roots[np.isreal(roots)].real)
-    return real  # local min, barrier, global min
-
+    return real
 
 def wilson_ci(p, n, z=1.96):
     if n == 0:
@@ -50,16 +29,14 @@ def wilson_ci(p, n, z=1.96):
     half = z / den * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
     return max(0.0, center - half), min(1.0, center + half)
 
-
 def simulate(B, theta0, eta, steps, n_seeds, seed, keep=20):
-    """Return final theta, escaped flag, and trajectories for first keep seeds."""
     rng = np.random.default_rng(seed)
     theta = np.full(n_seeds, theta0, dtype=np.float64)
     traj = np.empty((steps + 1, keep), dtype=np.float64)
     traj[0] = theta[:keep]
     noise_scale = math.sqrt(C_NOISE)
     for t in range(1, steps + 1):
-        if B is None:  # full-batch gradient: no sampling noise
+        if B is None:
             theta = theta - eta * grad(theta)
         else:
             k = rng.binomial(B, 0.5, size=n_seeds)
@@ -67,8 +44,7 @@ def simulate(B, theta0, eta, steps, n_seeds, seed, keep=20):
             theta = theta - eta * (grad(theta) - noise)
         traj[t] = theta[:keep]
     escaped = theta > THETA_ESCAPE
-    return theta, escaped, traj.T  # traj: (keep, steps+1)
-
+    return theta, escaped, traj.T
 
 def main():
     p = argparse.ArgumentParser(description="Step 6: SGD noise toy experiment")
@@ -124,7 +100,6 @@ def main():
     np.savez_compressed(os.path.join(args.out_dir, "step6_toy_trajectories.npz"),
                         **traj_out)
     print(f"\nSaved: {raw_path}\nSaved: {sum_path}")
-
 
 if __name__ == "__main__":
     main()

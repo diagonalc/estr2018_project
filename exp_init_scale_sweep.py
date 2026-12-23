@@ -1,16 +1,3 @@
-"""Step 5 (extended): initialization scale sweep on a deeper MLP.
-
-Weight std = scale * sqrt(2 / fan_in), normal distribution.
-scale = 1 corresponds to He initialization for ReLU.
-Larger/smaller scale shows how the initialisation scale affects training.
-
-Default network: 6 hidden layers x 128 ReLU units (784 -> 128x6 -> 10).
-Default setup: 3 seeds, 5 epochs, SGD lr=0.05, batch=64, MNIST.
-
-Output:
-  <out-dir>/init_scale_runs.csv     per scale/seed/epoch rows
-  <out-dir>/init_scale_summary.csv  mean/std per scale/epoch
-"""
 import argparse
 import csv
 import math
@@ -24,7 +11,6 @@ import torch.nn.init as init
 from torchvision import datasets
 from train import (build_mlp, evaluate, get_loaders, mnist_datasets,
                    set_seed, train_one_epoch)
-
 
 def parse_args():
     p = argparse.ArgumentParser(description="Step 5: initialization scale sweep")
@@ -47,7 +33,6 @@ def parse_args():
     p.add_argument("--stop-on-nan", action="store_true", default=True)
     return p.parse_args()
 
-
 def load_mnist_tensors(data_dir, device):
     train_ds = datasets.MNIST(data_dir, train=True, download=True)
     test_ds = datasets.MNIST(data_dir, train=False, download=True)
@@ -60,7 +45,6 @@ def load_mnist_tensors(data_dir, device):
         return x, y
 
     return prep(train_ds), prep(test_ds)
-
 
 def fast_train_epoch(model, x, y, optimizer, criterion, perm, batch_size):
     model.train()
@@ -81,7 +65,6 @@ def fast_train_epoch(model, x, y, optimizer, criterion, perm, batch_size):
         total += nb
     return loss_sum / total, correct / total
 
-
 @torch.no_grad()
 def fast_evaluate(model, x, y, criterion, chunk=2000):
     model.eval()
@@ -96,14 +79,11 @@ def fast_evaluate(model, x, y, criterion, chunk=2000):
         total += yb.size(0)
     return loss_sum / total, correct / total
 
-
 def apply_scale_init(model, scale):
     for m in model.modules():
         if isinstance(m, nn.Linear):
             std = scale * math.sqrt(2.0 / m.in_features)
             init.normal_(m.weight, 0.0, std)
-    # bias terms keep PyTorch default (same for every scale)
-
 
 def main():
     args = parse_args()
@@ -198,7 +178,6 @@ def main():
                                      std_test_acc_percent=100 * math.sqrt(var),
                                      mean_test_loss=lmean, std_test_loss=math.sqrt(lvar)))
     print(f"\nSaved: {raw_path}\nSaved: {summary_path}")
-
 
 if __name__ == "__main__":
     main()

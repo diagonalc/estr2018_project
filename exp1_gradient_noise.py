@@ -1,20 +1,3 @@
-"""Experiment 1: mini-batch gradient noise vs batch size.
-
-For a fixed parameter state, compare the mini-batch gradient g_B with the
-full gradient g over a fixed subset S of the training set, and measure
-
-    noise^2(B) = E || g_B - g ||^2
-
-Theory says E[g_B] = g (unbiased) and noise^2(B) = tr(Sigma) / B, so a
-log-log plot of noise^2 vs B should have slope -1. The fit also gives an
-estimate of the gradient noise scale C = tr(Sigma) and the critical batch
-size B* = C / ||g||^2.
-
-Usage:
-    python exp1_gradient_noise.py
-    python exp1_gradient_noise.py --warmup-epochs 1
-"""
-
 import argparse
 import csv
 import json
@@ -32,7 +15,6 @@ from torchvision import datasets, transforms
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
 
 def parse_args():
     p = argparse.ArgumentParser(description="Gradient noise vs batch size")
@@ -54,7 +36,6 @@ def parse_args():
     p.add_argument("--plot-dir", default="plots")
     return p.parse_args()
 
-
 def set_seed(seed):
     random.seed(seed)
     np.random.seed(seed)
@@ -62,7 +43,6 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-
 
 def build_mlp(hidden, in_dim=784, num_classes=10):
     layers = []
@@ -73,15 +53,12 @@ def build_mlp(hidden, in_dim=784, num_classes=10):
     layers.append(nn.Linear(prev, num_classes))
     return nn.Sequential(*layers)
 
-
 def mnist_transform():
     return transforms.Compose(
         [transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))]
     )
 
-
 def load_fixed_subset(args):
-    """Return the fixed subset S as flat tensors (n, 784) and (n,)."""
     ds = datasets.MNIST(args.data_dir, train=True, download=True,
                         transform=mnist_transform())
     gen = torch.Generator().manual_seed(args.seed)
@@ -89,7 +66,6 @@ def load_fixed_subset(args):
     x = torch.stack([ds[i][0] for i in idx]).view(len(idx), -1)
     y = torch.tensor([ds[i][1] for i in idx], dtype=torch.long)
     return x, y
-
 
 def warmup(model, args, device):
     ds = datasets.MNIST(args.data_dir, train=True, download=True,
@@ -108,18 +84,14 @@ def warmup(model, args, device):
             opt.step()
         print(f"warmup epoch {epoch}/{args.warmup_epochs} done")
 
-
 def flatten_grad(model):
     return torch.cat([p.grad.detach().reshape(-1) for p in model.parameters()])
-
 
 def zero_grads(model):
     for p in model.parameters():
         p.grad = None
 
-
 def full_gradient(model, x, y, chunk=1000):
-    """Gradient of the mean loss over the whole subset S."""
     zero_grads(model)
     n = x.size(0)
     for i in range(0, n, chunk):
@@ -129,14 +101,11 @@ def full_gradient(model, x, y, chunk=1000):
         loss.backward()
     return flatten_grad(model)
 
-
 def batch_gradient(model, xb, yb):
-    """Gradient of the mean loss over one mini-batch (parameters not updated)."""
     zero_grads(model)
     loss = F.cross_entropy(model(xb), yb)
     loss.backward()
     return flatten_grad(model)
-
 
 def main():
     args = parse_args()
@@ -165,7 +134,6 @@ def main():
     print(f"full gradient computed in {time.time() - t0:.1f}s  "
           f"||g||^2={g_norm_sq:.6e}")
 
-    # Coordinates kept for the CLT histogram (evenly spaced across the vector).
     step = max(1, g.numel() // 1000)
     track_idx = torch.arange(0, g.numel(), step)[:1000].to(device)
 
@@ -215,7 +183,6 @@ def main():
               f"C_est={B * noise_sq:.6e}  "
               f"rel_err={rel_err:.4f}  ({time.time() - tb:.1f}s)")
 
-    # log-log fit: log10(noise^2) = intercept + slope * log10(B)
     Bs = np.array(args.batch_sizes, dtype=float)
     logB = np.log10(Bs)
     logN = np.log10(np.array([noise_by_b[B] for B in args.batch_sizes]))
@@ -224,14 +191,13 @@ def main():
     ss_res = float(((logN - pred) ** 2).sum())
     ss_tot = float(((logN - logN.mean()) ** 2).sum())
     r2 = 1.0 - ss_res / ss_tot
-    C = float(10 ** intercept)          # tr(Sigma)
+    C = float(10 ** intercept)
     B_star = C / g_norm_sq
 
     print(f"\nfit: slope={slope:.4f}  R^2={r2:.6f}")
     print(f"C=tr(Sigma) ~ {C:.6e}   ||g||^2={g_norm_sq:.6e}   "
           f"B*={B_star:.2f}")
 
-    # ---- save CSV and summary JSON ----
     os.makedirs(args.out_dir, exist_ok=True)
     csv_path = os.path.join(args.out_dir, f"exp1_{stage}.csv")
     with open(csv_path, "w", newline="") as f:
@@ -271,7 +237,6 @@ def main():
             track_idx=track_idx.detach().cpu().numpy(),
         )
 
-    # ---- plot ----
     os.makedirs(args.plot_dir, exist_ok=True)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
     ax = axes[0]
@@ -330,7 +295,6 @@ def main():
         print(f"saved: {tracked_path}")
     print(f"saved: {plot_path}")
     print(f"total time: {time.time() - t0:.1f}s")
-
 
 if __name__ == "__main__":
     main()

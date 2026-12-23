@@ -1,4 +1,3 @@
-"""Plots for Step 5: initialization-scheme experiment (3 seeds, 5 epochs)."""
 from pathlib import Path
 
 import matplotlib
@@ -30,7 +29,6 @@ colors = {
     "normal_large": "#DC2626",
 }
 
-# 1) Final accuracy bar chart (mean +/- std, 3 seeds, with seed points)
 final = summary[summary["epoch"] == summary["epoch"].max()].set_index("scheme").loc[order].reset_index()
 raw_final = runs[runs["epoch"] == runs["epoch"].max()]
 x = np.arange(len(final))
@@ -57,7 +55,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step5_init_final_accuracy_bar.png")
 plt.close(fig)
 
-# 2) Test accuracy curves vs epoch
 fig, ax = plt.subplots(figsize=(7.8, 4.4), dpi=200)
 for s in order:
     sub = runs[runs["scheme"] == s]
@@ -76,7 +73,6 @@ fig.tight_layout()
 fig.savefig(OUT / "step5_init_accuracy_curves.png")
 plt.close(fig)
 
-# 3) Test loss curves (normal_large diverged with NaN -> excluded)
 fig, ax = plt.subplots(figsize=(7.8, 4.4), dpi=200)
 for s in order:
     sub = runs[runs["scheme"] == s]
