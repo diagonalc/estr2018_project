@@ -83,3 +83,16 @@
 | Step 5 | 第 7–9 天 |
 | Step 4/6 | 第 10–11 天 |
 | Step 7–8 | 第 12–14 天 |
+
+---
+
+## 2026-12-23 进度更新
+
+- `exp_batch_size_accuracy.py`：对应 **Step 3（扫 batch size）**，已跑完 5 seeds × 5 batch sizes × 5 epochs（lr=0.05）；结果在 `results/batch_accuracy_runs.csv` 和 `results/batch_accuracy_summary.csv`；**图尚未生成**。
+  - 5 seeds 中 0–2 复用网格实验 lr=0.05 的结果，3–4 为补充运行。
+- 新增 `exp_lr_batch_grid.py`：对应 **Step 4（扫 learning rate）**，同时覆盖 **Step 3 的 batch size 维度**；已完整跑完（6 lr × 8 batch × 3 seeds × 10 epochs）。
+- 结果在 `results/lr_batch_runs.csv` 和 `results/lr_batch_summary.csv`；**图尚未生成**。
+- Step 2 的独立 5-seed 实验尚未单独做（新网格包含 3 个 seed 的重复运行）。
+- Step 5 已完成（结果层面）：`exp_init_analysis.py`，比较 default / Xavier / He / normal_small / normal_large（3 seeds × 5 epochs，lr=0.05，batch=64）；结果在 `results/init_runs.csv`、`results/init_summary.csv`，图在 `plots/step5_init/`。未做逐层方差 hook。
+- Step 6 已完成（toy）：`exp_step6_toy_sgd.py`，一维双极小 loss，测不同 batch size 的 SGD 噪声逃逸概率（500 seeds × 2000 steps）；结果在 `results/step6_toy_*`，图在 `plots/step6_sgd_noise/`。
+- 文件说明与结果注意事项见 `README.md`。
